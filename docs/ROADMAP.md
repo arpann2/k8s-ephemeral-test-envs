@@ -6,7 +6,7 @@ The point of this project is **one disposable test environment per pull request*
 
 Each phase ends with something **demoable**, and each feature has acceptance criteria so "done" is testable. Phases are ordered so every step produces a working system; nothing depends on a later phase.
 
-**Current state:** platform repository scaffolded (layout, glossary, ADR-0001, design document, roadmap); workload repository has the Spring Boot app with Keycloak login; nothing is deployed yet.
+**Current state:** platform repository scaffolded (layout, glossary, ADR-0001, design document, roadmap). Workload repository has the Spring Boot app with Keycloak login and CI publishing images to GHCR; nothing is deployed to a cluster yet.
 
 **Legend:** `[ ]` todo · `[~]` in progress · `[x]` done
 
@@ -38,7 +38,7 @@ Each phase ends with something **demoable**, and each feature has acceptance cri
 | Phase | Outcome | Status |
 |---|---|---|
 | 0. Platform repo foundation | Clean public repo with clear documentation | `[~]` |
-| 1. Workload image pipeline | App published to GHCR, CI green | `[ ]` |
+| 1. Workload image pipeline | App published to GHCR, CI green | `[~]` |
 | 2. k3s + shared Keycloak | Cluster layer and shared identity provider | `[ ]` |
 | 3. Crossplane + manual env | One env created and destroyed by hand | `[ ]` |
 | 4. Self-service API | One custom resource = one environment | `[ ]` |
@@ -71,13 +71,13 @@ Each phase ends with something **demoable**, and each feature has acceptance cri
 
 *Goal: containerized workload with externalized config and CI-published images.*
 
-- [ ] **1.1 Externalize all config** — Keycloak issuer/client id/client secret and DB settings via env vars; remove unused JPA/MySQL dependency or document why it stays.
+- [x] **1.1 Externalize all config** — Keycloak issuer/client id/client secret and DB settings via env vars; remove unused JPA/MySQL dependency or document why it stays.
   - *Accept:* no hardcoded URLs/secrets in `application.properties`; app starts with only env vars provided.
-- [ ] **1.2 Build OCI image** — Buildpacks (`./mvnw spring-boot:build-image`) tagged `ghcr.io/arpann2/oauth2-oidc-demo:<tag>`.
+- [x] **1.2 Build OCI image** — Buildpacks (`./mvnw spring-boot:build-image`) tagged `ghcr.io/arpann2/oauth2-oidc-demo:<tag>`.
   - *Accept:* image runs locally and serves `/login`.
-- [ ] **1.3 CI publishes images** — on PR (tag `pr-<n>-<sha>`) and on push to `main` (tag `<sha>`); public GHCR package with `packages: write`.
+- [~] **1.3 CI publishes images** — on PR (tag `pr-<n>-<sha>`) and on push to `main` (tag `<sha>`); public GHCR package with `packages: write`. Push-to-main path verified (public image pulled and run); PR path pending the first pull request.
   - *Accept:* a PR produces a pullable image under the expected tag.
-- [ ] **1.4 Local login verification + app unit tests** — Keycloak login works end to end locally; CI runs unit tests with a green check and badge.
+- [x] **1.4 Local login verification + app unit tests** — Keycloak login works end to end locally; CI runs unit tests with a green check and badge.
   - *Accept:* failing test blocks CI; `/login` → Keycloak → `/profile` returns claims.
 
 ---
