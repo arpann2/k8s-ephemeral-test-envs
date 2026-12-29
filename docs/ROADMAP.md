@@ -6,7 +6,7 @@ The point of this project is **one disposable test environment per pull request*
 
 Each phase ends with something **demoable**, and each feature has acceptance criteria so "done" is testable. Phases are ordered so every step produces a working system; nothing depends on a later phase.
 
-**Current state:** platform repository is on GitHub (Phase 0 nearly complete — topics pending). Workload repository publishes images to GHCR via CI. k3s is installed and running on the host; Keycloak and Crossplane are not deployed to the cluster yet.
+**Current state:** platform repository is on GitHub (Phase 0 nearly complete — topics pending). Workload repository publishes images to GHCR via CI. k3s is running on the host; host bootstrap notes, ADR-0002 and the shared Keycloak manifests are committed, ready to deploy. Crossplane is not installed yet.
 
 **Legend:** `[ ]` todo · `[~]` in progress · `[x]` done
 
@@ -29,7 +29,7 @@ Each phase ends with something **demoable**, and each feature has acceptance cri
 - **Concurrency:** at most **2** environments on the 4 GB host; workflow runs serialized with an Actions `concurrency` group.
 - **Teardown:** closing the PR destroys the environment and its external resources; zero orphans.
 - **Fork PRs:** skipped — no secrets are available to them, and the self-hosted runner never executes untrusted code.
-- **Deferred decision:** ingress host strategy for environment URLs (e.g. `pr-<n>.<ip>.nip.io`) and therefore the exact Keycloak redirect URIs, settled in Phase 2.
+- **Host naming:** `pr-<n>.<host-ip>.nip.io` via nip.io wildcard DNS; exact redirect URI `http://pr-<n>.<host-ip>.nip.io/login/oauth2/code/keycloak`. See ADR-0002.
 
 ---
 
@@ -84,13 +84,13 @@ Each phase ends with something **demoable**, and each feature has acceptance cri
 
 *Goal: cluster foundation and shared identity provider on constrained hardware.*
 
-- [ ] **2.1 Host bootstrap scripts** — `platform/bootstrap/`: swapfile, lid-switch handling, static address.
+- [~] **2.1 Host bootstrap notes** — `platform/bootstrap/README.md`: swap (2 GiB already active), lid-switch handling, static address, kubeconfig setup.
   - *Accept:* node survives reboot and stays reachable remotely.
 - [~] **2.2 Install k3s** — k3s installed on the host; verify `--tls-san` remote access and Traefik ingress.
   - *Accept:* `kubectl get nodes` is `Ready` from a remote client.
-- [ ] **2.3 Decide ingress host strategy** — e.g. `pr-<n>.<host-ip>.nip.io`; record in an ADR.
+- [~] **2.3 Decide ingress host strategy** — nip.io wildcard DNS recorded in `docs/adr/0002-nip-io-ingress-hosts.md`; routing verification pending Keycloak deploy.
   - *Accept:* two distinct test hostnames resolve to the cluster and route through Traefik.
-- [ ] **2.4 Deploy shared Keycloak** — `keycloak` namespace, memory requests/limits, `-Xmx` cap; realm `my-realm`; `crossplane-admin` client with realm-admin rights.
+- [~] **2.4 Deploy shared Keycloak** — manifests in `platform/keycloak/` (namespace, PVC, Deployment with memory limits and `-Xmx` cap, Service, Ingress, realm `ephemeral` with `crossplane-admin` client); run `deploy.sh` on the host.
   - *Accept:* Keycloak reachable in-cluster and from a remote client; usage within budget.
 - [ ] **2.5 Measure the RAM budget** — table of layer → estimate → actual; verify whether two Spring Boot environments fit comfortably.
   - *Accept:* measured numbers replace estimates in the design doc; concurrency cap adjusted if needed.
@@ -122,7 +122,7 @@ Each phase ends with something **demoable**, and each feature has acceptance cri
   - *Accept:* one `kubectl apply -f env.yaml` creates a fully working environment.
 - [ ] **4.3 Verify teardown via CR deletion** — deleting the custom resource cleans up every child resource.
   - *Accept:* namespace and Keycloak client gone after delete; re-creating the same env works and updates in place.
-- [ ] **4.4 ADR: Crossplane Composition over Helm + `envsubst`** — `docs/adr/0002-*.md`.
+- [ ] **4.4 ADR: Crossplane Composition over Helm + `envsubst`** — `docs/adr/0003-*.md`.
   - *Accept:* ADR states context, decision, alternatives, consequences.
 
 ---

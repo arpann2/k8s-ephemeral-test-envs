@@ -20,7 +20,7 @@ The platform targets a single-node k3s cluster on a resource-constrained host (4
 - **GitHub Actions (hosted runners):** build and publish workload images; run platform-level checks.
 - **Self-hosted runner:** runs on the cluster host and applies/deletes resources in the cluster. Restricted to trusted workflows.
 - **k3s cluster:** single-node Kubernetes with the bundled Traefik ingress controller.
-- **Shared Keycloak:** one instance in the `keycloak` namespace, realm `my-realm`. Running a Keycloak instance per environment would exceed the host's memory budget. A `crossplane-admin` service client with realm-admin rights lets Crossplane manage per-environment clients.
+- **Shared Keycloak:** one instance in the `keycloak` namespace, realm `ephemeral`. Running a Keycloak instance per environment would exceed the host's memory budget. A `crossplane-admin` service client with realm-admin rights lets Crossplane manage per-environment clients.
 - **Crossplane + Keycloak provider:** installed in `crossplane-system`. Reconciles an `EphemeralEnvironment` custom resource into a namespace, a Keycloak client with a generated connection secret, a Deployment, a Service and an Ingress.
 
 ## Environment model
@@ -31,7 +31,7 @@ The platform targets a single-node k3s cluster on a resource-constrained host (4
 - **Concurrency:** at most two environments on the current host; workflow runs are serialized with an Actions `concurrency` group.
 - **Redirect URIs:** exact per-environment URL, never wildcards.
 - **Teardown:** deleting the environment resource removes every child resource, including the Keycloak client. Zero orphans.
-- **Host naming (open):** the ingress host strategy and therefore the exact redirect URI format are settled in Phase 2 (candidate: wildcard DNS such as `pr-<n>.<host-ip>.nip.io`).
+- **Host naming:** wildcard DNS via nip.io — Keycloak at `keycloak.<host-ip>.nip.io`, each environment at `pr-<n>.<host-ip>.nip.io`. Exact redirect URI per environment: `http://pr-<n>.<host-ip>.nip.io/login/oauth2/code/keycloak`. See [ADR-0002](adr/0002-nip-io-ingress-hosts.md).
 
 ## Provisioning flow
 
@@ -56,7 +56,7 @@ Pull requests from forks are skipped: they receive no secrets and the self-hoste
 
 ## Workload runtime
 
-The workload receives its Keycloak settings from environment variables (`KEYCLOAK_ISSUER_URI`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET`), with the client credentials injected from the Crossplane-generated Kubernetes Secret. Each environment pod sets resource requests/limits and JVM memory caps sized for the host budget.
+The workload receives its Keycloak settings from environment variables (`OAUTH2_ISSUER_URI`, `OAUTH2_CLIENT_ID`, `OAUTH2_CLIENT_SECRET`), with the client credentials injected from the Crossplane-generated Kubernetes Secret. Each environment pod sets resource requests/limits and JVM memory caps sized for the host budget.
 
 ## Security
 
@@ -76,12 +76,11 @@ The workload receives its Keycloak settings from environment variables (`KEYCLOA
 | Crossplane + Keycloak provider | ~400 MB | Permanent |
 | Shared Keycloak | ~900 MB | Permanent |
 | Each ephemeral environment | 256–512 MB | Temporary (max 2) |
-| Swap file | 4 GB | Buffer for JVM startup spikes |
+| Swap file | 2 GB (active); 4 GB if needed | Buffer for JVM startup spikes |
 
 Estimates are replaced with measured values during Phase 2; the concurrency cap is adjusted if needed.
 
 ## Open decisions
 
-- Ingress host strategy and redirect URI format (Phase 2, recorded in an ADR).
 - Measured memory usage and final concurrent-environment cap (Phase 2).
 - Cross-repository dispatch token details (Phase 5).
