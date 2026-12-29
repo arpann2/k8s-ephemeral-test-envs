@@ -6,7 +6,7 @@ The point of this project is **one disposable test environment per pull request*
 
 Each phase ends with something **demoable**, and each feature has acceptance criteria so "done" is testable. Phases are ordered so every step produces a working system; nothing depends on a later phase.
 
-**Current state:** platform repository scaffolded (layout, glossary, ADR-0001, design document, roadmap). Workload repository has the Spring Boot app with Keycloak login and CI publishing images to GHCR; nothing is deployed to a cluster yet.
+**Current state:** platform repository is on GitHub (Phase 0 nearly complete — topics pending). Workload repository publishes images to GHCR via CI. k3s is installed and running on the host; Keycloak and Crossplane are not deployed to the cluster yet.
 
 **Legend:** `[ ]` todo · `[~]` in progress · `[x]` done
 
@@ -39,7 +39,7 @@ Each phase ends with something **demoable**, and each feature has acceptance cri
 |---|---|---|
 | 0. Platform repo foundation | Clean public repo with clear documentation | `[~]` |
 | 1. Workload image pipeline | App published to GHCR, CI green | `[~]` |
-| 2. k3s + shared Keycloak | Cluster layer and shared identity provider | `[ ]` |
+| 2. k3s + shared Keycloak | Cluster layer and shared identity provider | `[~]` |
 | 3. Crossplane + manual env | One env created and destroyed by hand | `[ ]` |
 | 4. Self-service API | One custom resource = one environment | `[ ]` |
 | 5. CI/CD orchestration | Manual harness, then automatic per-PR envs | `[ ]` |
@@ -52,17 +52,15 @@ Each phase ends with something **demoable**, and each feature has acceptance cri
 
 *Goal: clean, well-documented repository with no committed secrets or irrelevant details.*
 
-- [~] **0.1 Create repository `k8s-ephemeral-test-envs`** — local repository initialized and committed; GitHub remote and first push pending.
+- [x] **0.1 Create repository `k8s-ephemeral-test-envs`** — GitHub repository created and `main` pushed; local and remote are in sync.
   - *Accept:* remote exists on GitHub and `main` is pushed.
-- [ ] **0.2 Set GitHub description and topics** — description: *"Self-service ephemeral test environments on Kubernetes (k3s) with Crossplane, Keycloak and GitHub Actions."*; topics: `kubernetes`, `k8s`, `k3s`, `crossplane`, `keycloak`, `ephemeral-environments`, `test-environments`, `qa-automation`, `devops`, `platform-engineering`, `oauth2-oidc`.
+- [~] **0.2 Set GitHub description and topics** — description is set; topics still to add: `kubernetes`, `k8s`, `k3s`, `crossplane`, `keycloak`, `ephemeral-environments`, `test-environments`, `qa-automation`, `devops`, `platform-engineering`, `oauth2-oidc`.
   - *Accept:* repo page shows description and topics.
 - [x] **0.3 Scaffold the repository layout** — `platform/`, `k8s/`, `.github/workflows/`, `docs/adr/`.
   - *Accept:* layout matches README; tracked files present.
 - [x] **0.4 Secret hygiene** — platform `.gitignore` covers `.env*`; workload `.env` ignored with `.env.example` committed.
   - *Accept:* `git check-ignore .env` passes in the workload repo; no real secrets in either repo.
-- [ ] **0.5 Add `LICENSE`** — MIT.
-  - *Accept:* license visible on both GitHub repos.
-- [x] **0.6 Clean design doc** — replaced the draft with `docs/design.md`: consistent architecture, no stale setup instructions or personal details.
+- [x] **0.5 Clean design doc** — replaced the draft with `docs/design.md`: consistent architecture, no stale setup instructions or personal details.
   - *Accept:* no contradictions; every command in the doc is valid.
 
 ---
@@ -88,7 +86,7 @@ Each phase ends with something **demoable**, and each feature has acceptance cri
 
 - [ ] **2.1 Host bootstrap scripts** — `platform/bootstrap/`: swapfile, lid-switch handling, static address.
   - *Accept:* node survives reboot and stays reachable remotely.
-- [ ] **2.2 Install k3s** — `--tls-san <host-ip>`, Traefik ingress.
+- [~] **2.2 Install k3s** — k3s installed on the host; verify `--tls-san` remote access and Traefik ingress.
   - *Accept:* `kubectl get nodes` is `Ready` from a remote client.
 - [ ] **2.3 Decide ingress host strategy** — e.g. `pr-<n>.<host-ip>.nip.io`; record in an ADR.
   - *Accept:* two distinct test hostnames resolve to the cluster and route through Traefik.
