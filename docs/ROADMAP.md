@@ -122,7 +122,7 @@ Each phase ends with something **demoable**, and each feature has acceptance cri
   - *Accept:* one `kubectl apply -f env.yaml` creates a fully working environment.
 - [ ] **4.3 Verify teardown via CR deletion** — deleting the custom resource cleans up every child resource.
   - *Accept:* namespace and Keycloak client gone after delete; re-creating the same env works and updates in place.
-- [ ] **4.4 ADR: Crossplane Composition over Helm + `envsubst`** — `docs/adr/0003-*.md`.
+- [ ] **4.4 ADR: Crossplane Composition over Helm + `envsubst`** — `docs/adr/0004-*.md`.
   - *Accept:* ADR states context, decision, alternatives, consequences.
 
 ---
@@ -175,7 +175,7 @@ Build the manual harness first, then wire per-PR automation on top of the same m
   - *Accept:* a new contributor understands the project in 60 seconds and can reproduce it from the quickstart.
 - [ ] **7.2 Workload README** — short; what the app is, how it is tested, link back to the platform repo.
   - *Accept:* both repos link to each other.
-- [ ] **7.3 ADR set** — two-repo split (done), k3s, ingress host strategy, Crossplane Composition, secrets approach, self-hosted runner threat model.
+- [~] **7.3 ADR set** — two-repo split (done), ingress host strategy (done), Keycloak bootstrap/secrets (done), k3s, Crossplane Composition, self-hosted runner threat model; background explanations live in `docs/notes/`.
   - *Accept:* `docs/adr/` has the full set, each concise.
 - [ ] **7.4 Conventional commit history** — incremental, reviewable commits.
   - *Accept:* `git log --oneline` reflects the build history.
@@ -185,7 +185,7 @@ Build the manual harness first, then wire per-PR automation on top of the same m
 ## Stretch (only after Phase 7)
 
 - [ ] TTL reaper / automatic cleanup of forgotten environments
-- [ ] Argo CD for GitOps-style sync
+- [ ] Flux CD or Argo CD for GitOps sync of the shared platform layer (evaluation in `docs/notes/02-gitops-argocd-vs-flux.md`)
 - [ ] External Secrets Operator or SOPS/SealedSecrets instead of plain K8s Secrets
 - [ ] cert-manager + TLS, real DNS for environment hostnames
 - [ ] Lightweight metrics/logging (Prometheus + Grafana if RAM allows, else documented tradeoff)

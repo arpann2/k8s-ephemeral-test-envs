@@ -29,6 +29,7 @@ The split and its consequences are recorded in [`docs/adr/0001-two-repository-sp
 ```
 docs/                  design notes, roadmap, ADRs
   adr/                 architecture decision records
+  notes/               background explanations and trade-offs
 platform/
   bootstrap/           host preparation and k3s installation
   keycloak/            shared identity provider
@@ -42,7 +43,10 @@ k8s/                   example EphemeralEnvironment manifests
 - [Roadmap](docs/ROADMAP.md)
 - [Glossary](GLOSSARY.md)
 - [Design](docs/design.md)
+- [Design notes](docs/notes/README.md)
 - [ADR-0001: two-repository split](docs/adr/0001-two-repository-split.md)
+- [ADR-0002: nip.io ingress hosts](docs/adr/0002-nip-io-ingress-hosts.md)
+- [ADR-0003: Keycloak bootstrap and secrets](docs/adr/0003-keycloak-bootstrap-and-secrets.md)
 
 ## Security
 
